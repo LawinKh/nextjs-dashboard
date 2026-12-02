@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 
+Chapter 2: global styles (Fig. 2)
+Global.css file enables to add CSS rules to all the routes in my application.
+*/
+
 input[type='number'] {
   -moz-appearance: textfield;
   appearance: textfield;
