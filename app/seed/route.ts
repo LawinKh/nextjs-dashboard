@@ -2,7 +2,10 @@ import bcrypt from 'bcrypt';
 import postgres from 'postgres';
 import { invoices, customers, revenue, users } from '../lib/placeholder-data';
 
-const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+// Chapter 6: prepare: false is needed because Supabase's connection pooler doesn't support prepared statements.
+const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require', prepare: false }); // This resulted in Chapter 6: {"message":"Database seeded successfully"}
+
+// This was the original code in line 5: const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
 async function seedUsers() {
   await sql`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`;
