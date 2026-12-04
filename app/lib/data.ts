@@ -9,7 +9,9 @@ import {
 } from './definitions';
 import { formatCurrency } from './utils';
 
-const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+// Chapter 7: prepare: false, same Supabase pooler fix as in the seed and query routes.
+const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require', prepare: false });
+// Original code chapter 7: const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
 export async function fetchRevenue() {
   try {
