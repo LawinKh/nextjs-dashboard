@@ -5,6 +5,9 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import postgres from 'postgres';
+// Chapter 14: signIn from auth.ts and AuthError for failed logins.
+import { signIn } from '@/auth';
+import { AuthError } from 'next-auth';
 
 // Chapter 11: prepare: false is needed for the Supabase connection, like in data.ts.
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require', prepare: false });
@@ -117,4 +120,24 @@ export async function deleteInvoice(id: string) {
   */
   await sql`DELETE FROM invoices WHERE id = ${id}`;
   revalidatePath('/dashboard/invoices');
+}
+
+// Chapter 14: Logs the user in and returns a message if the login fails.
+export async function authenticate(
+  prevState: string | undefined,
+  formData: FormData,
+) {
+  try {
+    await signIn('credentials', formData);
+  } catch (error) {
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case 'CredentialsSignin':
+          return 'Invalid credentials.';
+        default:
+          return 'Something went wrong.';
+      }
+    }
+    throw error;
+  }
 }
