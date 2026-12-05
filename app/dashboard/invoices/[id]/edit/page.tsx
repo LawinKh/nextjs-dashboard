@@ -5,6 +5,13 @@ import { fetchInvoiceById, fetchCustomers } from '@/app/lib/data';
 // Chapter 12: notFound shows the 404 page when an invoice does not exist.
 import { notFound } from 'next/navigation';
 
+// Chapter 15: Page title for the edit invoice page.
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Edit Invoice',
+};
+
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const id = params.id;

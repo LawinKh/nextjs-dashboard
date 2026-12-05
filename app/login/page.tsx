@@ -1,3 +1,10 @@
+// Chapter 15: Page title for the login page.
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Login',
+};
+
 // Chapter 14: Login page with the Acme logo and the login form.
 import AcmeLogo from '@/app/ui/acme-logo';
 import LoginForm from '@/app/ui/login-form';

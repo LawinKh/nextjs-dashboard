@@ -1,9 +1,16 @@
-/* Chapter 4: Nested folder creates the /dashboard/invoices route.
+// Chapter 15: Page title, shown as "Invoices | Acme Dashboard".
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Invoices',
+};
+
+/* 
+Chapter 4: Nested folder creates the /dashboard/invoices route.
 
 export default function Page() {
   return <p>Invoices Page</p>;
 }
-
 */
 
 // Chapter 4: Nested folder creates the /dashboard/invoices route.

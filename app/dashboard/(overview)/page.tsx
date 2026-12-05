@@ -1,5 +1,13 @@
+// Chapter 15: Page title for the dashboard overview.
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Dashboard',
+};
+
 // Chapter 4: A page.tsx inside the dashboard folder makes the /dashboard route public.
 // Chapter 9: The page no longer fetches data; each part streams in its own Suspense boundary.
+
 import CardWrapper from '@/app/ui/dashboard/cards';
 import RevenueChart from '@/app/ui/dashboard/revenue-chart';
 import LatestInvoices from '@/app/ui/dashboard/latest-invoices';

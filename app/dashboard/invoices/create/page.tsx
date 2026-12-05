@@ -1,3 +1,10 @@
+// Chapter 15: Page title for the create invoice page.
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Create Invoice',
+};
+
 // Chapter 11: Page with the form for creating a new invoice.
 import Form from '@/app/ui/invoices/create-form';
 import Breadcrumbs from '@/app/ui/invoices/breadcrumbs';
