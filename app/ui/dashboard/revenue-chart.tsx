@@ -1,7 +1,7 @@
 import { generateYAxis } from '@/app/lib/utils';
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { lusitana } from '@/app/ui/fonts';
-import { Revenue } from '@/app/lib/definitions';
+import { fetchRevenue } from '@/app/lib/data'; // Chapter 9: The chart fetches its own data now.
 
 // This component is representational only.
 // For data visualization UI, check out:
@@ -9,11 +9,10 @@ import { Revenue } from '@/app/lib/definitions';
 // https://www.chartjs.org/
 // https://airbnb.io/visx/
 
-export default async function RevenueChart({
-  revenue,
-}: {
-  revenue: Revenue[];
-}) {
+export default async function RevenueChart() {
+  // Chapter 9: Data is fetched inside the component, so only the chart waits for the slow query.
+  const revenue = await fetchRevenue();
+
   const chartHeight = 350;
   // Chapter 7: Uncommented this code; it works out the y-axis labels from the revenue data.
   const { yAxisLabels, topLabel } = generateYAxis(revenue);
