@@ -9,12 +9,18 @@ import postgres from 'postgres';
 // Chapter 11: prepare: false is needed for the Supabase connection, like in data.ts.
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require', prepare: false });
 
-// Chapter 11: Zod checks the form data and turns the amount into a number.
+// Chapter 13: Zod rules with friendly error messages for each form field.
 const FormSchema = z.object({
   id: z.string(),
-  customerId: z.string(),
-  amount: z.coerce.number(),
-  status: z.enum(['pending', 'paid']),
+  customerId: z.string({
+    invalid_type_error: 'Please select a customer.',
+  }),
+  amount: z.coerce
+    .number()
+    .gt(0, { message: 'Please enter an amount greater than $0.' }),
+  status: z.enum(['pending', 'paid'], {
+    invalid_type_error: 'Please select an invoice status.',
+  }),
   date: z.string(),
 });
 
@@ -22,13 +28,33 @@ const FormSchema = z.object({
 const CreateInvoice = FormSchema.omit({ id: true, date: true });
 const UpdateInvoice = FormSchema.omit({ id: true, date: true });
 
-// Chapter 11: Saves a new invoice in cents, then refreshes and goes back to the list.
-export async function createInvoice(formData: FormData) {
-  const { customerId, amount, status } = CreateInvoice.parse({
+// Chapter 13: The form state holds field errors and a message for the user.
+export type State = {
+  errors?: {
+    customerId?: string[];
+    amount?: string[];
+    status?: string[];
+  };
+  message?: string | null;
+};
+
+// Chapter 13: Validates with safeParse and returns errors instead of crashing.
+export async function createInvoice(prevState: State, formData: FormData) {
+  const validatedFields = CreateInvoice.safeParse({
     customerId: formData.get('customerId'),
     amount: formData.get('amount'),
     status: formData.get('status'),
   });
+
+  // Chapter 13: Stops early and sends the field errors back to the form.
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Missing Fields. Failed to Create Invoice.',
+    };
+  }
+
+  const { customerId, amount, status } = validatedFields.data;
   const amountInCents = amount * 100;
   const date = new Date().toISOString().split('T')[0];
 
@@ -39,7 +65,6 @@ export async function createInvoice(formData: FormData) {
       VALUES (${customerId}, ${amountInCents}, ${status}, ${date})
     `;
   } catch (error) {
-    console.error(error);
     return { message: 'Database Error: Failed to Create Invoice.' };
   }
 
@@ -48,13 +73,26 @@ export async function createInvoice(formData: FormData) {
   redirect('/dashboard/invoices');
 }
 
-// Chapter 11: Updates an existing invoice by its id.
-export async function updateInvoice(id: string, formData: FormData) {
-  const { customerId, amount, status } = UpdateInvoice.parse({
+// Chapter 13: Same validation for editing, with the id passed in first by bind.
+export async function updateInvoice(
+  id: string,
+  prevState: State,
+  formData: FormData,
+) {
+  const validatedFields = UpdateInvoice.safeParse({
     customerId: formData.get('customerId'),
     amount: formData.get('amount'),
     status: formData.get('status'),
   });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Missing Fields. Failed to Update Invoice.',
+    };
+  }
+
+  const { customerId, amount, status } = validatedFields.data;
   const amountInCents = amount * 100;
 
   // Chapter 12: try/catch returns a message if the database update fails.
@@ -65,7 +103,6 @@ export async function updateInvoice(id: string, formData: FormData) {
       WHERE id = ${id}
     `;
   } catch (error) {
-    console.error(error);
     return { message: 'Database Error: Failed to Update Invoice.' };
   }
 
@@ -75,11 +112,9 @@ export async function updateInvoice(id: string, formData: FormData) {
 
 // Chapter 11: Deletes an invoice and refreshes the table.
 export async function deleteInvoice(id: string) {
-
-/* 
-Chapter 12: Temporary test error to show error.tsx, removed after testing. 
-Code part: throw new Error('Failed to Delete Invoice');
-*/
+  /*
+  Chapter 12: Temporary test error to show error.tsx, removed after testing. throw new Error('Failed to Delete Invoice');
+  */
   await sql`DELETE FROM invoices WHERE id = ${id}`;
   revalidatePath('/dashboard/invoices');
 }
