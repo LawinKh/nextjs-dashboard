@@ -22,7 +22,6 @@ The course starts from a starter template, and each chapter adds one new part: s
 | Live app | https://nextjs-dashboard-nine-gamma-51.vercel.app |
 | GitHub repository | https://github.com/LawinKh/nextjs-dashboard |
 | Course | https://nextjs.org/learn/dashboard-app |
-| Demo video | *coming soon* |
 
 **Demo login:** `user@nextmail.com` / `123456` (the course's sample user from the seed data).
 
