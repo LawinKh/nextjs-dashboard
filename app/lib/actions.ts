@@ -73,6 +73,7 @@ export async function createInvoice(prevState: State, formData: FormData) {
 
   // Chapter 12: redirect stays outside try/catch, because it works by throwing an error.
   revalidatePath('/dashboard/invoices');
+  revalidatePath('/dashboard');
   redirect('/dashboard/invoices');
 }
 
@@ -110,6 +111,7 @@ export async function updateInvoice(
   }
 
   revalidatePath('/dashboard/invoices');
+  revalidatePath('/dashboard');
   redirect('/dashboard/invoices');
 }
 
@@ -120,6 +122,7 @@ export async function deleteInvoice(id: string) {
   */
   await sql`DELETE FROM invoices WHERE id = ${id}`;
   revalidatePath('/dashboard/invoices');
+  revalidatePath('/dashboard');
 }
 
 // Chapter 14: Logs the user in and returns a message if the login fails.
